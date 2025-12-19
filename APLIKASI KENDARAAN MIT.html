@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Aplikasi Rental Kendaraan</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Reset dan Base Styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        :root {
+            --primary-color: #4a6491;
+            --primary-dark: #3a547e;
+            --secondary-color: #f39c12;
+            --danger-color: #e74c3c;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --info-color: #3498db;
+            --light-color: #f8f9fa;
+            --dark-color: #2c3e50;
+            --gray-color: #7f8c8d;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            font-size: 16px;
+            overflow-x: hidden;
+            padding-bottom: 80px; /* Space for bottom navigation */
+        }
+        
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 15px;
+        }
+        
+        /* Header Mobile */
+        .mobile-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            padding: 20px 15px;
+            margin-bottom: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .mobile-header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .mobile-header h1 i {
+            font-size: 1.3rem;
+        }
+        
+        .mobile-header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: var(--gray-color);
+            font-size: 0.75rem;
+            transition: var(--transition);
+            padding: 5px;
+            flex: 1;
+            text-align: center;
+        }
+        
+        .nav-item i {
+            font-size: 1.2rem;
+            margin-bottom: 4px;
+        }
+        
+        .nav-item.active {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+        
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Dashboard Mobile Styles */
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 18px 15px;
+            box-shadow: var(--box-shadow);
+            display: flex;
+            align-items: center;
+            transition: var(--transition);
+        }
+        
+        .stat-card:active {
+            transform: scale(0.98);
+        }
+        
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 1.5rem;
+        }
+        
+        .stat-content {
+            flex: 1;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+        
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--gray-color);
+            font-weight: 500;
+        }
+        
+        .card-tersewa .stat-icon { background-color: rgba(243, 156, 18, 0.15); color: var(--warning-color); }
+        .card-idle .stat-icon { background-color: rgba(127, 140, 141, 0.15); color: var(--gray-color); }
+        .card-ready .stat-icon { background-color: rgba(39, 174, 96, 0.15); color: var(--success-color); }
+        .card-customer .stat-icon { background-color: rgba(52, 152, 219, 0.15); color: var(--info-color); }
+        .card-pendapatan .stat-icon { background-color: rgba(155, 89, 182, 0.15); color: #9b59b6; }
+        .card-total .stat-icon { background-color: rgba(41, 128, 185, 0.15); color: #2980b9; }
+        
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .action-btn {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 20px 15px;
+            box-shadow: var(--box-shadow);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: var(--dark-color);
+            transition: var(--transition);
+            text-align: center;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        
+        .action-btn:active {
+            transform: scale(0.98);
+            background-color: var(--light-color);
+        }
+        
+        .action-btn i {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+        
+        /* Section Titles */
+        .section-title {
+            font-size: 1.3rem;
+            color: var(--dark-color);
+            margin: 20px 0 15px 0;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title i {
+            margin-right: 10px;
+            color: var(--primary-color);
+        }
+        
+        /* Form Styles for Mobile */
+        .form-container {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--box-shadow);
+            border-left: 5px solid var(--primary-color);
+        }
+        
+        .form-title {
+            font-size: 1.2rem;
+            color: var(--dark-color);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .form-title i {
+            margin-right: 10px;
+            color: var(--primary-color);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #444;
+            font-size: 0.95rem;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 14px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: var(--transition);
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(74, 100, 145, 0.2);
+        }
+        
+        /* Button Styles */
+        .btn {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .btn i {
+            margin-right: 8px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-primary:active {
+            background-color: var(--primary-dark);
+            transform: translateY(2px);
+        }
+        
+        .btn-secondary {
+            background-color: var(--gray-color);
+            color: white;
+        }
+        
+        /* Mobile Table/List Views */
+        .list-container {
+            background-color: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 20px;
+        }
+        
+        .list-item {
+            padding: 18px 15px;
+            border-bottom: 1px solid #f0f0f0;
+            display: block;
+            text-decoration: none;
+            color: inherit;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        
+        .list-item:active {
+            background-color: #f9f9f9;
+        }
+        
+        .list-item:last-child {
+            border-bottom: none;
+        }
+        
+        .list-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .list-item-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--dark-color);
+        }
+        
+        .list-item-status {
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        
+        .status-tersewa {
+            background-color: #ffeaa7;
+            color: #d35400;
+        }
+        
+        .status-idle {
+            background-color: #dfe6e9;
+            color: #636e72;
+        }
+        
+        .status-ready {
+            background-color: #a3e4d7;
+            color: #0d6251;
+        }
+        
+        .list-item-details {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: var(--gray-color);
+            margin-bottom: 5px;
+        }
+        
+        .list-item-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 10px;
+        }
+        
+        .action-button {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-left: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+        }
+        
+        .action-button i {
+            margin-right: 5px;
+        }
+        
+        .action-button.edit {
+            background-color: rgba(243, 156, 18, 0.15);
+            color: var(--warning-color);
+        }
+        
+        .action-button.delete {
+            background-color: rgba(231, 76, 60, 0.15);
+            color: var(--danger-color);
+        }
+        
+        /* Search Bar */
+        .search-container {
+            margin-bottom: 15px;
+            position: relative;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            background-color: white;
+            box-shadow: var(--box-shadow);
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-color);
+        }
+        
+        /* Modal Styles for Mobile */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+        
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: var(--border-radius);
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: slideUp 0.3s ease;
+        }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            font-size: 1.3rem;
+            color: var(--dark-color);
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--gray-color);
+            cursor: pointer;
+        }
+        
+        /* No Data Message */
+        .no-data {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--gray-color);
+            font-style: italic;
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+        
+        .no-data i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        
+        /* Swipe Indicator */
+        .swipe-indicator {
+            text-align: center;
+            color: var(--gray-color);
+            font-size: 0.85rem;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .swipe-indicator i {
+            margin: 0 8px;
+            font-size: 1.2rem;
+        }
+        
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #27ae60;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 3000;
+            font-weight: 500;
+            max-width: 90%;
+            text-align: center;
+            animation: toastSlideIn 0.3s ease;
+        }
+        
+        .toast.error {
+            background-color: #e74c3c;
+        }
+        
+        @keyframes toastSlideIn {
+            from { opacity: 0; transform: translate(-50%, -20px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+        
+        @keyframes toastSlideOut {
+            from { opacity: 1; transform: translate(-50%, 0); }
+            to { opacity: 0; transform: translate(-50%, -20px); }
+        }
+        
+        /* Mobile-specific optimizations */
+        @media (max-width: 480px) {
+            .dashboard-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 10px;
+            }
+            
+            .mobile-header {
+                padding: 15px 10px;
+            }
+            
+            .stat-card {
+                padding: 15px 12px;
+            }
+        }
+        
+        /* Tablet and larger screens */
+        @media (min-width: 768px) {
+            .container {
+                max-width: 750px;
+                padding: 20px;
+            }
+            
+            .mobile-header {
+                position: static;
+            }
+            
+            .bottom-nav {
+                display: none;
+            }
+            
+            body {
+                padding-bottom: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Mobile Header -->
+    <div class="mobile-header">
+        <h1>
+            <span>Rental Kendaraan</span>
+            <i class="fas fa-car"></i>
+        </h1>
+        <p>Kelola data kendaraan dan customer dengan mudah</p>
+    </div>
+    
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Dashboard Tab -->
+        <div id="dashboard-tab" class="tab-content active">
+            <div class="dashboard-stats">
+                <div class="stat-card card-tersewa">
+                    <div class="stat-icon">
+                        <i class="fas fa-car"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="mobile-total-tersewa">3</div>
+                        <div class="stat-label">Tersewa</div>
+                    </div>
+                </div>
+                
+                <div class="stat-card card-idle">
+                    <div class="stat-icon">
+                        <i class="fas fa-tools"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="mobile-total-idle">1</div>
+                        <div class="stat-label">Idle</div>
+                    </div>
+                </div>
+                
+                <div class="stat-card card-ready">
+                    <div class="stat-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="mobile-total-ready">1</div>
+                        <div class="stat-label">Ready</div>
+                    </div>
+                </div>
+                
+                <div class="stat-card card-customer">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="mobile-total-customer">3</div>
+                        <div class="stat-label">Customer</div>
+                    </div>
+                </div>
+                
+                <div class="stat-card card-pendapatan">
+                    <div class="stat-icon">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="mobile-total-pendapatan">Rp 10.500.000</div>
+                        <div class="stat-label">Pendapatan/Bln</div>
+                    </div>
+                </div>
+                
+                <div class="stat-card card-total">
+                    <div class="stat-icon">
+                        <i class="fas fa-tachometer-alt"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="mobile-total-kendaraan">5</div>
+                        <div class="stat-label">Total Kendaraan</div>
+                    </div>
+                </div>
+            </div>
+            
+            <h2 class="section-title">
+                <i class="fas fa-bolt"></i> Aksi Cepat
+            </h2>
+            
+            <div class="quick-actions">
+                <button class="action-btn" onclick="openTab('kendaraan-tab'); showFormModal('vehicle')">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>Tambah Kendaraan</span>
+                </button>
+                
+                <button class="action-btn" onclick="openTab('customer-tab'); showFormModal('customer')">
+                    <i class="fas fa-user-plus"></i>
+                    <span>Tambah Customer</span>
+                </button>
+                
+                <button class="action-btn" onclick="openTab('kendaraan-tab')">
+                    <i class="fas fa-list"></i>
+                    <span>Lihat Kendaraan</span>
+                </button>
+                
+                <button class="action-btn" onclick="openTab('customer-tab')">
+                    <i class="fas fa-address-book"></i>
+                    <span>Lihat Customer</span>
+                </button>
+            </div>
+            
+            <h2 class="section-title">
+                <i class="fas fa-history"></i> Riwayat Terbaru
+            </h2>
+            
+            <div class="list-container" id="recent-vehicles">
+                <!-- Data kendaraan terbaru akan dimuat di sini -->
+            </div>
+            
+            <div class="swipe-indicator">
+                <i class="fas fa-arrow-left"></i>
+                Geser untuk navigasi antar tab
+                <i class="fas fa-arrow-right"></i>
+            </div>
+        </div>
+        
+        <!-- Kendaraan Tab -->
+        <div id="kendaraan-tab" class="tab-content">
+            <div class="search-container">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" id="mobile-search-vehicle" class="search-input" placeholder="Cari kendaraan...">
+            </div>
+            
+            <div class="list-container" id="vehicle-list">
+                <!-- Daftar kendaraan akan dimuat di sini -->
+            </div>
+            
+            <button class="btn btn-primary" onclick="showFormModal('vehicle')">
+                <i class="fas fa-plus"></i> Tambah Kendaraan Baru
+            </button>
+            
+            <div id="no-vehicle-data" class="no-data" style="display: none;">
+                <i class="fas fa-car"></i>
+                <p>Tidak ada data kendaraan</p>
+                <p style="font-size: 0.9rem; margin-top: 10px;">Tekan tombol di atas untuk menambah data</p>
+            </div>
+        </div>
+        
+        <!-- Customer Tab -->
+        <div id="customer-tab" class="tab-content">
+            <div class="search-container">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" id="mobile-search-customer" class="search-input" placeholder="Cari customer...">
+            </div>
+            
+            <div class="list-container" id="customer-list">
+                <!-- Daftar customer akan dimuat di sini -->
+            </div>
+            
+            <button class="btn btn-primary" onclick="showFormModal('customer')">
+                <i class="fas fa-plus"></i> Tambah Customer Baru
+            </button>
+            
+            <div id="no-customer-data" class="no-data" style="display: none;">
+                <i class="fas fa-users"></i>
+                <p>Tidak ada data customer</p>
+                <p style="font-size: 0.9rem; margin-top: 10px;">Tekan tombol di atas untuk menambah data</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <a href="#" class="nav-item active" onclick="openTab('dashboard-tab'); setActiveNav(this); return false;">
+            <i class="fas fa-home"></i>
+            <span>Dashboard</span>
+        </a>
+        <a href="#" class="nav-item" onclick="openTab('kendaraan-tab'); setActiveNav(this); return false;">
+            <i class="fas fa-car"></i>
+            <span>Kendaraan</span>
+        </a>
+        <a href="#" class="nav-item" onclick="openTab('customer-tab'); setActiveNav(this); return false;">
+            <i class="fas fa-users"></i>
+            <span>Customer</span>
+        </a>
+        <a href="#" class="nav-item" onclick="showSettings(); return false;">
+            <i class="fas fa-cog"></i>
+            <span>Pengaturan</span>
+        </a>
+    </div>
+    
+    <!-- Modal for Forms -->
+    <div id="form-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modal-title">Tambah Data Kendaraan</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="mobile-vehicle-form" style="display: none;">
+                <div class="form-group">
+                    <label for="mobile-noPolisi">No Polisi *</label>
+                    <input type="text" id="mobile-noPolisi" class="form-control" required placeholder="B 1234 ABC">
+                </div>
+                
+                <div class="form-group">
+                    <label for="mobile-merk">Merk *</label>
+                    <input type="text" id="mobile-merk" class="form-control" required placeholder="Toyota">
+                </div>
+                
+                <div class="form-group">
+                    <label for="mobile-type">Type *</label>
+                    <input type="text" id="mobile-type" class="form-control" required placeholder="Avanza">
+                </div>
+                
+                <div class="form-group">
+                    <label for="mobile-tahun">Tahun *</label>
+                    <input type="number" id="mobile-tahun" class="form-control" required min="2000" max="2025" placeholder="2020">
+                </div>
+                
+                <div class="form-group">
+                    <label for="mobile-customer">Customer</label>
+                    <select id="mobile-customer" class="form-control">
+                        <option value="">Pilih Customer (Jika Disewa)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="mobile-periodeSewa">Periode Sewa (Bulan)</label>
+                    <input type="number" id="mobile-periodeSewa" class="form-control" min="1" placeholder="3">
+                </div>
+                
+                <div class="form-group">
+                    <label for="mobile-hargaSewa">Harga Sewa per Bulan (Rp) *</label>
+                    <input type="number" id="mobile-hargaSewa" class="form-control" required min="0" placeholder="2000000">
+                </div>
+                
+                <div class="form-group">
+                    <label for="mobile-status">Status Kendaraan *</label>
+                    <select id="mobile-status" class="form-control" required>
+                        <option value="">Pilih Status</option>
+                        <option value="tersewa">Tersewa</option>
+                        <option value="idle">Idle (Perbaikan)</option>
+                        <option value="ready">Ready (Tersedia)</option>
+                    </select>
+                </div>
+                
+                <input type="hidden" id="mobile-vehicle-id" value="">
+                
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Simpan Data Kendaraan
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="closeModal()" style="margin-top: 10px;">
+                    <i class="fas fa-times"></i> Batal
+                </button>
+            </form>
+            
+            <form id="mobile-customer-form" style="display: none;">
+                <div class="form-group">
+                    <label for="mobile-namaCustomer">Nama Customer *</label>
+                    <input type="text" id="mobile-namaCustomer" class="form-control" required placeholder="PT. Jaya Abadi">
+                </div>
+                
+                <div class="form-group">
+                    <label for="mobile-kodeCustomer">Kode Customer *</label>
+                    <input type="text" id="mobile-kodeCustomer" class="form-control" required placeholder="CUST001">
+                </div>
+                
+                <div class="form-group">
+                    <label for="mobile-pic">PIC *</label>
+                    <input type="text" id="mobile-pic" class="form-control" required placeholder="Budi Santoso">
+                </div>
+                
+                <div class="form-group">
+                    <label for="mobile-noTelp">No Telepon *</label>
+                    <input type="tel" id="mobile-noTelp" class="form-control" required placeholder="08123456789">
+                </div>
+                
+                <input type="hidden" id="mobile-customer-id" value="">
+                
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Simpan Data Customer
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="closeModal()" style="margin-top: 10px;">
+                    <i class="fas fa-times"></i> Batal
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Pengaturan</h3>
+                <button class="modal-close" onclick="closeSettings()">&times;</button>
+            </div>
+            
+            <div class="form-group">
+                <label>Data Sample</label>
+                <button class="btn btn-primary" onclick="loadSampleData()" style="margin-top: 5px;">
+                    <i class="fas fa-database"></i> Muat Data Contoh
+                </button>
+                <p style="font-size: 0.9rem; color: var(--gray-color); margin-top: 10px;">
+                    Memuat data contoh untuk demonstrasi aplikasi
+                </p>
+            </div>
+            
+            <div class="form-group">
+                <label>Hapus Semua Data</label>
+                <button class="btn btn-secondary" onclick="clearAllData()" style="margin-top: 5px; background-color: var(--danger-color);">
+                    <i class="fas fa-trash"></i> Hapus Semua Data
+                </button>
+                <p style="font-size: 0.9rem; color: var(--gray-color); margin-top: 10px;">
+                    Hati-hati: Aksi ini tidak dapat dibatalkan
+                </p>
+            </div>
+            
+            <div class="form-group">
+                <label>Ekspor Data</label>
+                <button class="btn btn-primary" onclick="exportData()" style="margin-top: 5px;">
+                    <i class="fas fa-download"></i> Ekspor ke JSON
+                </button>
+                <p style="font-size: 0.9rem; color: var(--gray-color); margin-top: 10px;">
+                    Unduh semua data dalam format JSON
+                </p>
+            </div>
+            
+            <div class="form-group">
+                <label>Tentang Aplikasi</label>
+                <div style="padding: 15px; background-color: #f8f9fa; border-radius: 8px; margin-top: 10px;">
+                    <p style="margin-bottom: 10px;">
+                        <strong>Aplikasi Manajemen Rental Kendaraan</strong>
+                    </p>
+                    <p style="font-size: 0.9rem;">
+                        Versi 1.0.0<br>
+                        Dibuat dengan HTML, CSS, dan JavaScript
+                    </p>
+                </div>
+            </div>
+            
+            <button class="btn btn-secondary" onclick="closeSettings()" style="margin-top: 20px;">
+                <i class="fas fa-times"></i> Tutup
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Data storage
+        let vehicles = [];
+        let customers = [];
+        let editingVehicleId = null;
+        let editingCustomerId = null;
+
+        // DOM elements
+        const formModal = document.getElementById('form-modal');
+        const settingsModal = document.getElementById('settings-modal');
+        
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDataFromStorage();
+            updateDashboard();
+            renderVehicleList();
+            renderCustomerList();
+            renderRecentVehicles();
+            
+            // Setup event listeners for mobile forms
+            document.getElementById('mobile-vehicle-form').addEventListener('submit', handleVehicleFormSubmit);
+            document.getElementById('mobile-customer-form').addEventListener('submit', handleCustomerFormSubmit);
+            
+            // Setup search functionality
+            document.getElementById('mobile-search-vehicle').addEventListener('input', searchVehicles);
+            document.getElementById('mobile-search-customer').addEventListener('input', searchCustomers);
+            
+            // Setup touch/swipe events for mobile
+            setupTouchEvents();
+        });
+        
+        // Load data from localStorage
+        function loadDataFromStorage() {
+            const savedVehicles = localStorage.getItem('rental-vehicles');
+            const savedCustomers = localStorage.getItem('rental-customers');
+            
+            if (savedVehicles) {
+                vehicles = JSON.parse(savedVehicles);
+            }
+            
+            if (savedCustomers) {
+                customers = JSON.parse(savedCustomers);
+            }
+            
+            // If no data exists, load sample data
+            if (vehicles.length === 0 && customers.length === 0) {
+                loadSampleData();
+            }
+        }
+        
+        // Save data to localStorage
+        function saveDataToStorage() {
+            localStorage.setItem('rental-vehicles', JSON.stringify(vehicles));
+            localStorage.setItem('rental-customers', JSON.stringify(customers));
+        }
+        
+        // Load sample data for demonstration
+        function loadSampleData() {
+            vehicles = [
+                { 
+                    id: 1, 
+                    noPolisi: "B 1234 ABC", 
+                    merk: "Toyota", 
+                    type: "Avanza", 
+                    tahun: 2020, 
+                    customer: "CUST001", 
+                    periodeSewa: 3, 
+                    hargaSewa: 2500000, 
+                    status: "tersewa",
+                    createdAt: new Date().toISOString()
+                },
+                { 
+                    id: 2, 
+                    noPolisi: "B 5678 DEF", 
+                    merk: "Honda", 
+                    type: "Brio", 
+                    tahun: 2021, 
+                    customer: "", 
+                    periodeSewa: 0, 
+                    hargaSewa: 1800000, 
+                    status: "ready",
+                    createdAt: new Date(Date.now() - 86400000).toISOString()
+                },
+                { 
+                    id: 3, 
+                    noPolisi: "B 9012 GHI", 
+                    merk: "Mitsubishi", 
+                    type: "Pajero", 
+                    tahun: 2019, 
+                    customer: "CUST002", 
+                    periodeSewa: 6, 
+                    hargaSewa: 4500000, 
+                    status: "tersewa",
+                    createdAt: new Date(Date.now() - 172800000).toISOString()
+                },
+                { 
+                    id: 4, 
+                    noPolisi: "B 3456 JKL", 
+                    merk: "Suzuki", 
+                    type: "Ertiga", 
+                    tahun: 2022, 
+                    customer: "", 
+                    periodeSewa: 0, 
+                    hargaSewa: 2200000, 
+                    status: "idle",
+                    createdAt: new Date(Date.now() - 259200000).toISOString()
+                },
+                { 
+                    id: 5, 
+                    noPolisi: "B 7890 MNO", 
+                    merk: "Toyota", 
+                    type: "Innova", 
+                    tahun: 2021, 
+                    customer: "CUST003", 
+                    periodeSewa: 2, 
+                    hargaSewa: 3500000, 
+                    status: "tersewa",
+                    createdAt: new Date(Date.now() - 345600000).toISOString()
+                }
+            ];
+            
+            customers = [
+                { 
+                    id: 1, 
+                    namaCustomer: "PT. Jaya Abadi", 
+                    kodeCustomer: "CUST001", 
+                    pic: "Budi Santoso", 
+                    noTelp: "08123456789",
+                    createdAt: new Date().toISOString()
+                },
+                { 
+                    id: 2, 
+                    namaCustomer: "CV. Makmur Sentosa", 
+                    kodeCustomer: "CUST002", 
+                    pic: "Siti Rahayu", 
+                    noTelp: "08234567890",
+                    createdAt: new Date(Date.now() - 86400000).toISOString()
+                },
+                { 
+                    id: 3, 
+                    namaCustomer: "UD. Sejahtera Bersama", 
+                    kodeCustomer: "CUST003", 
+                    pic: "Agus Wijaya", 
+                    noTelp: "08345678901",
+                    createdAt: new Date(Date.now() - 172800000).toISOString()
+                }
+            ];
+            
+            saveDataToStorage();
+            updateDashboard();
+            renderVehicleList();
+            renderCustomerList();
+            renderRecentVehicles();
+            populateCustomerDropdown();
+            
+            // Show success message
+            showToast("Data contoh berhasil dimuat!");
+        }
+        
+        // Clear all data
+        function clearAllData() {
+            if (confirm("Apakah Anda yakin ingin menghapus semua data? Tindakan ini tidak dapat dibatalkan.")) {
+                vehicles = [];
+                customers = [];
+                saveDataToStorage();
+                updateDashboard();
+                renderVehicleList();
+                renderCustomerList();
+                renderRecentVehicles();
+                showToast("Semua data berhasil dihapus!");
+            }
+        }
+        
+        // Export data to JSON
+        function exportData() {
+            const data = {
+                vehicles: vehicles,
+                customers: customers,
+                exportedAt: new Date().toISOString()
+            };
+            
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `rental-data-${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showToast("Data berhasil diekspor!");
+        }
+        
+        // Calculate dashboard statistics
+        function calculateDashboardStats() {
+            const totalKendaraan = vehicles.length;
+            const totalTersewa = vehicles.filter(v => v.status === "tersewa").length;
+            const totalIdle = vehicles.filter(v => v.status === "idle").length;
+            const totalReady = vehicles.filter(v => v.status === "ready").length;
+            const totalCustomer = customers.length;
+            
+            // Total pendapatan dari kendaraan yang tersewa
+            const totalPendapatan = vehicles
+                .filter(v => v.status === "tersewa")
+                .reduce((sum, v) => sum + v.hargaSewa, 0);
+            
+            return {
+                totalKendaraan,
+                totalTersewa,
+                totalIdle,
+                totalReady,
+                totalCustomer,
+                totalPendapatan
+            };
+        }
+        
+        // Update dashboard display
+        function updateDashboard() {
+            const stats = calculateDashboardStats();
+            
+            // Update card values
+            document.getElementById('mobile-total-tersewa').textContent = stats.totalTersewa;
+            document.getElementById('mobile-total-idle').textContent = stats.totalIdle;
+            document.getElementById('mobile-total-ready').textContent = stats.totalReady;
+            document.getElementById('mobile-total-customer').textContent = stats.totalCustomer;
+            document.getElementById('mobile-total-pendapatan').textContent = formatRupiah(stats.totalPendapatan);
+            document.getElementById('mobile-total-kendaraan').textContent = stats.totalKendaraan;
+        }
+        
+        // Format Rupiah
+        function formatRupiah(angka) {
+            if (!angka) return "Rp 0";
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(angka);
+        }
+        
+        // Get customer name by code
+        function getCustomerNameByCode(kode) {
+            const customer = customers.find(c => c.kodeCustomer === kode);
+            return customer ? customer.namaCustomer : "-";
+        }
+        
+        // Render vehicle list for mobile
+        function renderVehicleList(vehicleList = vehicles) {
+            const container = document.getElementById('vehicle-list');
+            const noData = document.getElementById('no-vehicle-data');
+            
+            if (vehicleList.length === 0) {
+                container.innerHTML = '';
+                noData.style.display = 'block';
+                return;
+            }
+            
+            noData.style.display = 'none';
+            
+            let html = '';
+            vehicleList.forEach(vehicle => {
+                let statusClass = '';
+                if (vehicle.status === 'tersewa') statusClass = 'status-tersewa';
+                else if (vehicle.status === 'idle') statusClass = 'status-idle';
+                else if (vehicle.status === 'ready') statusClass = 'status-ready';
+                
+                html += `
+                    <div class="list-item" onclick="showVehicleDetails(${vehicle.id})">
+                        <div class="list-item-header">
+                            <div class="list-item-title">${vehicle.merk} ${vehicle.type}</div>
+                            <div class="list-item-status ${statusClass}">${vehicle.status}</div>
+                        </div>
+                        <div class="list-item-details">
+                            <div>${vehicle.noPolisi} • ${vehicle.tahun}</div>
+                            <div>${formatRupiah(vehicle.hargaSewa)}/bln</div>
+                        </div>
+                        <div class="list-item-actions">
+                            <button class="action-button edit" onclick="event.stopPropagation(); editVehicle(${vehicle.id})">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            <button class="action-button delete" onclick="event.stopPropagation(); deleteVehicle(${vehicle.id})">
+                                <i class="fas fa-trash"></i> Hapus
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+        
+        // Render customer list for mobile
+        function renderCustomerList(customerList = customers) {
+            const container = document.getElementById('customer-list');
+            const noData = document.getElementById('no-customer-data');
+            
+            if (customerList.length === 0) {
+                container.innerHTML = '';
+                noData.style.display = 'block';
+                return;
+            }
+            
+            noData.style.display = 'none';
+            
+            let html = '';
+            customerList.forEach(customer => {
+                // Count vehicles rented by this customer
+                const rentedVehicles = vehicles.filter(v => v.customer === customer.kodeCustomer && v.status === 'tersewa').length;
+                
+                html += `
+                    <div class="list-item" onclick="showCustomerDetails(${customer.id})">
+                        <div class="list-item-header">
+                            <div class="list-item-title">${customer.namaCustomer}</div>
+                            <div>${customer.kodeCustomer}</div>
+                        </div>
+                        <div class="list-item-details">
+                            <div>${customer.pic}</div>
+                            <div>${customer.noTelp}</div>
+                        </div>
+                        <div class="list-item-details" style="margin-top: 5px;">
+                            <div>Kendaraan disewa: ${rentedVehicles}</div>
+                        </div>
+                        <div class="list-item-actions">
+                            <button class="action-button edit" onclick="event.stopPropagation(); editCustomer(${customer.id})">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            <button class="action-button delete" onclick="event.stopPropagation(); deleteCustomer(${customer.id})">
+                                <i class="fas fa-trash"></i> Hapus
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+        
+        // Render recent vehicles for dashboard
+        function renderRecentVehicles() {
+            const container = document.getElementById('recent-vehicles');
+            
+            // Get 3 most recent vehicles
+            const recentVehicles = [...vehicles]
+                .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
+                .slice(0, 3);
+            
+            if (recentVehicles.length === 0) {
+                container.innerHTML = '<div class="no-data" style="margin: 0;">Belum ada data kendaraan</div>';
+                return;
+            }
+            
+            let html = '';
+            recentVehicles.forEach(vehicle => {
+                let statusClass = '';
+                if (vehicle.status === 'tersewa') statusClass = 'status-tersewa';
+                else if (vehicle.status === 'idle') statusClass = 'status-idle';
+                else if (vehicle.status === 'ready') statusClass = 'status-ready';
+                
+                html += `
+                    <div class="list-item" onclick="showVehicleDetails(${vehicle.id})">
+                        <div class="list-item-header">
+                            <div class="list-item-title">${vehicle.merk} ${vehicle.type}</div>
+                            <div class="list-item-status ${statusClass}">${vehicle.status}</div>
+                        </div>
+                        <div class="list-item-details">
+                            <div>${vehicle.noPolisi}</div>
+                            <div>${formatRupiah(vehicle.hargaSewa)}/bln</div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+        
+        // Populate customer dropdown
+        function populateCustomerDropdown() {
+            const select = document.getElementById('mobile-customer');
+            select.innerHTML = '<option value="">Pilih Customer (Jika Disewa)</option>';
+            
+            customers.forEach(customer => {
+                const option = document.createElement('option');
+                option.value = customer.kodeCustomer;
+                option.textContent = `${customer.kodeCustomer} - ${customer.namaCustomer}`;
+                select.appendChild(option);
+            });
+        }
+        
+        // Handle vehicle form submission
+        function handleVehicleFormSubmit(e) {
+            e.preventDefault();
+            
+            const noPolisi = document.getElementById('mobile-noPolisi').value;
+            const merk = document.getElementById('mobile-merk').value;
+            const type = document.getElementById('mobile-type').value;
+            const tahun = parseInt(document.getElementById('mobile-tahun').value);
+            const customer = document.getElementById('mobile-customer').value;
+            const periodeSewa = document.getElementById('mobile-periodeSewa').value ? parseInt(document.getElementById('mobile-periodeSewa').value) : 0;
+            const hargaSewa = parseInt(document.getElementById('mobile-hargaSewa').value);
+            const status = document.getElementById('mobile-status').value;
+            const vehicleId = document.getElementById('mobile-vehicle-id').value;
+            
+            if (vehicleId) {
+                // Edit existing vehicle
+                const index = vehicles.findIndex(v => v.id === parseInt(vehicleId));
+                if (index !== -1) {
+                    vehicles[index] = {
+                        ...vehicles[index],
+                        noPolisi, merk, type, tahun, customer, periodeSewa, hargaSewa, status,
+                        updatedAt: new Date().toISOString()
+                    };
+                }
+                editingVehicleId = null;
+            } else {
+                // Add new vehicle
+                const newId = vehicles.length > 0 ? Math.max(...vehicles.map(v => v.id)) + 1 : 1;
+                vehicles.push({
+                    id: newId,
+                    noPolisi, merk, type, tahun, customer, periodeSewa, hargaSewa, status,
+                    createdAt: new Date().toISOString()
+                });
+            }
+            
+            saveDataToStorage();
+            updateDashboard();
+            renderVehicleList();
+            renderRecentVehicles();
+            closeModal();
+            
+            showToast("Data kendaraan berhasil disimpan!");
+        }
+        
+        // Handle customer form submission
+        function handleCustomerFormSubmit(e) {
+            e.preventDefault();
+            
+            const namaCustomer = document.getElementById('mobile-namaCustomer').value;
+            const kodeCustomer = document.getElementById('mobile-kodeCustomer').value;
+            const pic = document.getElementById('mobile-pic').value;
+            const noTelp = document.getElementById('mobile-noTelp').value;
+            const customerId = document.getElementById('mobile-customer-id').value;
+            
+            // Check if kodeCustomer already exists (except when editing)
+            if (!customerId && customers.some(c => c.kodeCustomer === kodeCustomer)) {
+                showToast("Kode customer sudah digunakan!", "error");
+                return;
+            }
+            
+            if (customerId) {
+                // Edit existing customer
+                const index = customers.findIndex(c => c.id === parseInt(customerId));
+                if (index !== -1) {
+                    customers[index] = {
+                        ...customers[index],
+                        namaCustomer, kodeCustomer, pic, noTelp,
+                        updatedAt: new Date().toISOString()
+                    };
+                }
+                editingCustomerId = null;
+            } else {
+                // Add new customer
+                const newId = customers.length > 0 ? Math.max(...customers.map(c => c.id)) + 1 : 1;
+                customers.push({
+                    id: newId,
+                    namaCustomer, kodeCustomer, pic, noTelp,
+                    createdAt: new Date().toISOString()
+                });
+            }
+            
+            saveDataToStorage();
+            updateDashboard();
+            renderCustomerList();
+            populateCustomerDropdown();
+            closeModal();
+            
+            showToast("Data customer berhasil disimpan!");
+        }
+        
+        // Show vehicle details (for future enhancement)
+        function showVehicleDetails(id) {
+            const vehicle = vehicles.find(v => v.id === id);
+            if (!vehicle) return;
+            
+            let message = `
+                ${vehicle.merk} ${vehicle.type}
+                No Polisi: ${vehicle.noPolisi}
+                Tahun: ${vehicle.tahun}
+                Harga Sewa: ${formatRupiah(vehicle.hargaSewa)}/bulan
+                Status: ${vehicle.status}
+            `;
+            
+            if (vehicle.customer) {
+                const customerName = getCustomerNameByCode(vehicle.customer);
+                message += `\nCustomer: ${customerName}`;
+                if (vehicle.periodeSewa > 0) {
+                    message += `\nPeriode Sewa: ${vehicle.periodeSewa} bulan`;
+                }
+            }
+            
+            alert(message);
+        }
+        
+        // Show customer details (for future enhancement)
+        function showCustomerDetails(id) {
+            const customer = customers.find(c => c.id === id);
+            if (!customer) return;
+            
+            const rentedVehicles = vehicles.filter(v => v.customer === customer.kodeCustomer && v.status === 'tersewa');
+            
+            let message = `
+                ${customer.namaCustomer}
+                Kode: ${customer.kodeCustomer}
+                PIC: ${customer.pic}
+                Telepon: ${customer.noTelp}
+                Kendaraan Disewa: ${rentedVehicles.length}
+            `;
+            
+            if (rentedVehicles.length > 0) {
+                message += "\n\nDaftar Kendaraan:";
+                rentedVehicles.forEach(v => {
+                    message += `\n- ${v.merk} ${v.type} (${v.noPolisi}) - ${formatRupiah(v.hargaSewa)}/bulan`;
+                });
+            }
+            
+            alert(message);
+        }
+        
+        // Edit vehicle
+        function editVehicle(id) {
+            const vehicle = vehicles.find(v => v.id === id);
+            if (!vehicle) return;
+            
+            document.getElementById('mobile-noPolisi').value = vehicle.noPolisi;
+            document.getElementById('mobile-merk').value = vehicle.merk;
+            document.getElementById('mobile-type').value = vehicle.type;
+            document.getElementById('mobile-tahun').value = vehicle.tahun;
+            document.getElementById('mobile-customer').value = vehicle.customer;
+            document.getElementById('mobile-periodeSewa').value = vehicle.periodeSewa;
+            document.getElementById('mobile-hargaSewa').value = vehicle.hargaSewa;
+            document.getElementById('mobile-status').value = vehicle.status;
+            document.getElementById('mobile-vehicle-id').value = vehicle.id;
+            
+            populateCustomerDropdown();
+            document.getElementById('modal-title').textContent = 'Edit Kendaraan';
+            document.getElementById('mobile-vehicle-form').style.display = 'block';
+            document.getElementById('mobile-customer-form').style.display = 'none';
+            formModal.classList.add('active');
+        }
+        
+        // Edit customer
+        function editCustomer(id) {
+            const customer = customers.find(c => c.id === id);
+            if (!customer) return;
+            
+            document.getElementById('mobile-namaCustomer').value = customer.namaCustomer;
+            document.getElementById('mobile-kodeCustomer').value = customer.kodeCustomer;
+            document.getElementById('mobile-pic').value = customer.pic;
+            document.getElementById('mobile-noTelp').value = customer.noTelp;
+            document.getElementById('mobile-customer-id').value = customer.id;
+            
+            document.getElementById('modal-title').textContent = 'Edit Customer';
+            document.getElementById('mobile-vehicle-form').style.display = 'none';
+            document.getElementById('mobile-customer-form').style.display = 'block';
+            formModal.classList.add('active');
+        }
+        
+        // Delete vehicle
+        function deleteVehicle(id) {
+            if (confirm("Apakah Anda yakin ingin menghapus data kendaraan ini?")) {
+                const index = vehicles.findIndex(v => v.id === id);
+                if (index !== -1) {
+                    // Check if vehicle is rented
+                    if (vehicles[index].status === 'tersewa') {
+                        showToast("Kendaraan tidak dapat dihapus karena sedang disewa!", "error");
+                        return;
+                    }
+                    
+                    vehicles.splice(index, 1);
+                    saveDataToStorage();
+                    updateDashboard();
+                    renderVehicleList();
+                    renderRecentVehicles();
+                    showToast("Data kendaraan berhasil dihapus!");
+                }
+            }
+        }
+        
+        // Delete customer
+        function deleteCustomer(id) {
+            if (confirm("Apakah Anda yakin ingin menghapus data customer ini?")) {
+                const customer = customers.find(c => c.id === id);
+                if (customer) {
+                    // Check if customer has rented vehicles
+                    const rentedVehicles = vehicles.filter(v => v.customer === customer.kodeCustomer && v.status === 'tersewa');
+                    if (rentedVehicles.length > 0) {
+                        showToast("Customer tidak dapat dihapus karena masih memiliki kendaraan yang disewa!", "error");
+                        return;
+                    }
+                }
+                
+                const index = customers.findIndex(c => c.id === id);
+                if (index !== -1) {
+                    customers.splice(index, 1);
+                    saveDataToStorage();
+                    updateDashboard();
+                    renderCustomerList();
+                    populateCustomerDropdown();
+                    showToast("Data customer berhasil dihapus!");
+                }
+            }
+        }
+        
+        // Search vehicles
+        function searchVehicles(e) {
+            const searchTerm = e.target.value.toLowerCase().trim();
+            
+            if (searchTerm === '') {
+                renderVehicleList();
+                return;
+            }
+            
+            const filtered = vehicles.filter(vehicle => 
+                vehicle.noPolisi.toLowerCase().includes(searchTerm) ||
+                vehicle.merk.toLowerCase().includes(searchTerm) ||
+                vehicle.type.toLowerCase().includes(searchTerm) ||
+                vehicle.tahun.toString().includes(searchTerm) ||
+                (vehicle.customer && getCustomerNameByCode(vehicle.customer).toLowerCase().includes(searchTerm))
+            );
+            
+            renderVehicleList(filtered);
+        }
+        
+        // Search customers
+        function searchCustomers(e) {
+            const searchTerm = e.target.value.toLowerCase().trim();
+            
+            if (searchTerm === '') {
+                renderCustomerList();
+                return;
+            }
+            
+            const filtered = customers.filter(customer => 
+                customer.namaCustomer.toLowerCase().includes(searchTerm) ||
+                customer.kodeCustomer.toLowerCase().includes(searchTerm) ||
+                customer.pic.toLowerCase().includes(searchTerm) ||
+                customer.noTelp.includes(searchTerm)
+            );
+            
+            renderCustomerList(filtered);
+        }
+        
+        // Show form modal
+        function showFormModal(type, title = 'Tambah Data') {
+            document.getElementById('modal-title').textContent = title;
+            
+            if (type === 'vehicle') {
+                document.getElementById('mobile-vehicle-form').style.display = 'block';
+                document.getElementById('mobile-customer-form').style.display = 'none';
+                document.getElementById('mobile-vehicle-id').value = '';
+                document.getElementById('mobile-vehicle-form').reset();
+                populateCustomerDropdown();
+            } else if (type === 'customer') {
+                document.getElementById('mobile-vehicle-form').style.display = 'none';
+                document.getElementById('mobile-customer-form').style.display = 'block';
+                document.getElementById('mobile-customer-id').value = '';
+                document.getElementById('mobile-customer-form').reset();
+            }
+            
+            formModal.classList.add('active');
+        }
+        
+        // Close modal
+        function closeModal() {
+            formModal.classList.remove('active');
+            
+            // Reset forms
+            document.getElementById('mobile-vehicle-form').reset();
+            document.getElementById('mobile-customer-form').reset();
+            document.getElementById('mobile-vehicle-id').value = '';
+            document.getElementById('mobile-customer-id').value = '';
+        }
+        
+        // Show settings
+        function showSettings() {
+            settingsModal.classList.add('active');
+        }
+        
+        // Close settings
+        function closeSettings() {
+            settingsModal.classList.remove('active');
+        }
+        
+        // Show toast notification
+        function showToast(message, type = 'success') {
+            // Remove existing toast
+            const existingToast = document.querySelector('.toast');
+            if (existingToast) {
+                existingToast.remove();
+            }
+            
+            // Create toast element
+            const toast = document.createElement('div');
+            toast.className = `toast ${type === 'error' ? 'error' : ''}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            // Remove toast after 3 seconds
+            setTimeout(() => {
+                toast.style.animation = 'toastSlideOut 0.3s ease';
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        document.body.removeChild(toast);
+                    }
+                }, 300);
+            }, 3000);
+        }
+        
+        // Setup touch events for mobile
+        function setupTouchEvents() {
+            let startX = 0;
+            let startY = 0;
+            
+            document.addEventListener('touchstart', function(e) {
+                startX = e.touches[0].clientX;
+                startY = e.touches[0].clientY;
+            });
+            
+            document.addEventListener('touchend', function(e) {
+                if (!startX || !startY) return;
+                
+                const endX = e.changedTouches[0].clientX;
+                const endY = e.changedTouches[0].clientY;
+                
+                const diffX = startX - endX;
+                const diffY = startY - endY;
+                
+                // Only consider horizontal swipes with minimal vertical movement
+                if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 50) {
+                    if (diffX > 0) {
+                        // Swipe left - go to next tab
+                        navigateTabs(1);
+                    } else {
+                        // Swipe right - go to previous tab
+                        navigateTabs(-1);
+                    }
+                }
+                
+                startX = 0;
+                startY = 0;
+            });
+        }
+        
+        // Navigate between tabs
+        function navigateTabs(direction) {
+            const tabs = ['dashboard-tab', 'kendaraan-tab', 'customer-tab'];
+            const navItems = document.querySelectorAll('.nav-item');
+            
+            // Find current active tab
+            let currentIndex = 0;
+            for (let i = 0; i < tabs.length; i++) {
+                if (document.getElementById(tabs[i]).classList.contains('active')) {
+                    currentIndex = i;
+                    break;
+                }
+            }
+            
+            // Calculate new index
+            let newIndex = currentIndex + direction;
+            if (newIndex < 0) newIndex = tabs.length - 1;
+            if (newIndex >= tabs.length) newIndex = 0;
+            
+            // Open new tab
+            openTab(tabs[newIndex]);
+            
+            // Update active nav item
+            setActiveNav(navItems[newIndex]);
+        }
+        
+        // Open tab
+        function openTab(tabId) {
+            // Hide all tabs
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Show selected tab
+            document.getElementById(tabId).classList.add('active');
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+        
+        // Set active navigation item
+        function setActiveNav(element) {
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => item.classList.remove('active'));
+            element.classList.add('active');
+        }
+    </script>
+</body>
+</html>
